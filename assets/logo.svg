@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="12" x2="116" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+    <linearGradient id="shield" x1="64" y1="26" x2="64" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#E0E7FF" stop-opacity="0.92" />
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="104" height="104" rx="24" fill="url(#bg)" />
+  <rect x="13" y="13" width="102" height="102" rx="23" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2" />
+  <path
+    d="M64 26L94 37.5V60.5C94 79.8 81.2 95.8 64 103C46.8 95.8 34 79.8 34 60.5V37.5L64 26Z"
+    fill="url(#shield)"
+  />
+  <!-- Row 1: checked rule -->
+  <path
+    d="M46 52.5L49.5 56L56.5 48.5"
+    stroke="#059669"
+    stroke-width="3.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <rect x="62" y="50" width="21" height="5" rx="2.5" fill="#1E3A8A" fill-opacity="0.85" />
+  <!-- Row 2: checked rule -->
+  <path
+    d="M46 66.5L49.5 70L56.5 62.5"
+    stroke="#059669"
+    stroke-width="3.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <rect x="62" y="64" width="18" height="5" rx="2.5" fill="#1E3A8A" fill-opacity="0.72" />
+  <!-- Row 3: toggle pill accent -->
+  <rect x="45.5" y="76" width="20" height="10" rx="5" fill="#2563EB" />
+  <circle cx="60.5" cy="81" r="3.4" fill="#FFFFFF" />
+  <rect x="69" y="78.5" width="13" height="5" rx="2.5" fill="#1E3A8A" fill-opacity="0.55" />
+</svg>
