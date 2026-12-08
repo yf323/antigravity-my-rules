@@ -1,0 +1,8 @@
+[project]
+name = "my-rules-mcp"
+version = "1.1.0"
+description = "Interactive personal rules manager MCP App for Antigravity"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=1.25.0",
+]
