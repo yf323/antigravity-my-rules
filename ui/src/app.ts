@@ -80,7 +80,9 @@ const LOGO_SVG = `
 </svg>
 `;
 
-const app = new App({ name: "个人规则", version: "1.1.0" }, {});
+const app = new App({ name: "个人规则", version: "1.1.1" }, {});
+let lastSilentRefreshAt = 0;
+let silentRefreshing = false;
 
 function escapeHtml(text: string): string {
   return String(text)
@@ -150,6 +152,56 @@ async function callTool(name: string, args: Record<string, unknown> = {}): Promi
   } finally {
     state.busy = false;
     render();
+  }
+}
+
+function hasSnapshotChanged(prev: RulesSnapshot | null, next: RulesSnapshot): boolean {
+  if (!prev) return true;
+  return (
+    prev.updatedAt !== next.updatedAt ||
+    prev.enabled !== next.enabled ||
+    prev.activeCount !== next.activeCount ||
+    prev.totalCount !== next.totalCount ||
+    prev.agentsMarkdown !== next.agentsMarkdown
+  );
+}
+
+async function silentRefresh(): Promise<void> {
+  if (
+    state.busy ||
+    silentRefreshing ||
+    state.editingId !== null ||
+    state.adding ||
+    state.confirmDeleteId !== null
+  ) {
+    return;
+  }
+  const now = Date.now();
+  if (now - lastSilentRefreshAt < 1500) return;
+
+  silentRefreshing = true;
+  lastSilentRefreshAt = now;
+  try {
+    const res = await app.callServerTool({ name: "app_get_rules", arguments: {} });
+    const sc = res?.structuredContent as RulesSnapshot | undefined;
+    if (!res?.isError && sc && sc.ok !== false && Array.isArray(sc.rules)) {
+      if (hasSnapshotChanged(state.snapshot, sc)) {
+        state.snapshot = sc;
+        state.error = null;
+        render();
+      }
+    }
+  } catch {
+    // Ignore background silent refresh errors to avoid interrupting the user.
+  } finally {
+    silentRefreshing = false;
+  }
+}
+
+async function handleManualRefresh(): Promise<void> {
+  const ok = await callTool("app_get_rules", {});
+  if (ok) {
+    showToast("已刷新规则列表");
   }
 }
 
@@ -378,6 +430,9 @@ function render(): void {
         </div>
 
         <div class="topbar-actions">
+          <button id="btn-refresh" class="btn" title="重新读取最新规则" ${state.busy ? "disabled" : ""}>
+            刷新
+          </button>
           <div class="global-switch-wrap">
             <span>总开关</span>
             <label class="switch" title="${globalOn ? "暂停全部规则" : "开启全部规则"}">
@@ -461,6 +516,10 @@ function render(): void {
 }
 
 function bindEvents(): void {
+  document.getElementById("btn-refresh")?.addEventListener("click", () => {
+    void handleManualRefresh();
+  });
+
   const globalToggle = document.getElementById("global-toggle") as HTMLInputElement | null;
   globalToggle?.addEventListener("change", () => {
     void callTool("app_set_global_enabled", { enabled: Boolean(globalToggle.checked) });
@@ -598,6 +657,15 @@ async function init(): Promise<void> {
   app.onhostcontextchanged = (ctx: any) => {
     applyHostContext(ctx);
   };
+
+  window.addEventListener("focus", () => {
+    void silentRefresh();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      void silentRefresh();
+    }
+  });
 
   render();
   await app.connect();
