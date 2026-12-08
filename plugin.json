@@ -1,7 +1,7 @@
 {
   "name": "my-rules",
   "displayName": "我的个人规则",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "个人常驻工作规则管理面板：支持规则总开关、单条启停、点击修改、新增、删除与排序，并自动同步生效。",
   "homepage": "https://github.com/yf323/antigravity-my-rules",
   "repository": "https://github.com/yf323/antigravity-my-rules",
