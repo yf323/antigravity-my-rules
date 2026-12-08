@@ -1,0 +1,6 @@
+server/.venv/
+server/__pycache__/
+**/__pycache__/
+*.pyc
+ui/node_modules/
+.DS_Store
